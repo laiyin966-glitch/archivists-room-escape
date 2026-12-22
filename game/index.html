@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Archivist's Room — Escape in 5 Minutes</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,'Times New Roman',serif;background:#14100c;color:#e8dcc3;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+  h1{font-size:26px;letter-spacing:2px;color:#d9b96a;margin:6px 0 2px}
+  .sub{font-style:italic;color:#a5936f;font-size:14px;margin-bottom:12px}
+  #hud{display:flex;gap:18px;align-items:center;margin-bottom:10px;font-size:16px}
+  #timer{font-size:22px;color:#ffd97a;min-width:76px;text-align:center}
+  #timer.low{color:#ff7a5c;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.45}}
+  button{background:#3a2d1a;color:#e8dcc3;border:1px solid #8a6f3c;border-radius:6px;padding:6px 14px;font-family:inherit;cursor:pointer;font-size:14px}
+  button:hover{background:#52401f}
+  #room{position:relative;width:min(920px,96vw);aspect-ratio:16/9;background:linear-gradient(#2b2118 0 62%,#1c140d 62% 100%);border:3px solid #6b5326;border-radius:10px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+  .wall{position:absolute;inset:0 0 38% 0;background:repeating-linear-gradient(90deg,#33261a 0 90px,#2e2216 90px 92px)}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(0deg,#241a10 0 34px,#1e150c 34px 36px);transform:perspective(300px) rotateX(18deg);transform-origin:bottom}
+  .rug{position:absolute;left:30%;bottom:4%;width:42%;height:20%;background:radial-gradient(ellipse,#6e2f2f 55%,#4c1f1f 56%,#8a6f3c 58%,transparent 62%);border-radius:50%}
+  .spot{position:absolute;cursor:pointer;transition:filter .15s}
+  .spot:hover{filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,217,122,.8))}
+  .label{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);font-size:11px;color:#cbb887;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;text-shadow:0 1px 3px #000}
+  .spot:hover .label{opacity:1}
+  /* door */
+  #door{right:6%;top:16%;width:13%;height:56%;background:linear-gradient(90deg,#4a3319,#5c4020 45%,#4a3319);border:4px solid #2c1e0e;border-radius:6px 6px 0 0}
+  #door:before{content:'';position:absolute;inset:8% 12% 52%;border:2px solid #33240f;border-radius:4px}
+  #door:after{content:'';position:absolute;inset:56% 12% 8%;border:2px solid #33240f;border-radius:4px}
+  #knob{position:absolute;left:10%;top:50%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#b8860b);z-index:2}
+  #keypad{position:absolute;right:-34%;top:38%;width:26%;height:20%;background:#191919;border:2px solid #555;border-radius:4px}
+  #keypad i{display:block;width:60%;height:8%;margin:14% auto;background:#7dff9a;border-radius:2px}
+  /* window */
+  #window{left:5%;top:10%;width:17%;height:40%;background:linear-gradient(#0d1b33,#1d3a5f);border:5px solid #3a2a14;border-radius:60px 60px 4px 4px;overflow:hidden}
+  #window:before{content:'☾';position:absolute;right:12%;top:6%;color:#ffeeb0;font-size:34px}
+  #window:after{content:'✦ ✦  ✦';position:absolute;left:10%;top:22%;color:#cfe2ff;font-size:12px;letter-spacing:8px}
+  .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22%,#241a0d 22% 27%)}
+  /* bookshelf */
+  #shelf{left:27%;top:14%;width:24%;height:52%;background:#2c1e0e;border:4px solid #1d1308;border-radius:4px;padding:4% 3%}
+  .srow{display:flex;gap:2px;align-items:flex-end;height:31%;border-bottom:5px solid #4a3319;margin-bottom:5%}
+  .book{flex:1;border-radius:2px 2px 0 0}
+  /* desk */
+  #desk{left:8%;bottom:14%;width:34%;height:8%;background:linear-gradient(#5c4020,#43300f);border-radius:4px}
+  #desk:before,#desk:after{content:'';position:absolute;top:100%;width:5%;height:170%;background:#33240f}
+  #desk:before{left:4%}#desk:after{right:4%}
+  #drawer{position:absolute;right:6%;top:110%;width:38%;height:120%;background:#4a3319;border:2px solid #2c1e0e;border-radius:3px}
+  #drawer i{display:block;width:34%;height:16%;margin:16% auto;background:#b8860b;border-radius:6px}
+  #lamp{position:absolute;left:6%;bottom:100%;font-size:44px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,200,90,.75))}
+  #letter{position:absolute;left:38%;bottom:105%;width:26%;height:52%;background:#efe3c2;transform:rotate(-4deg);border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  #letter:before{content:'✉';position:absolute;inset:0;display:grid;place-items:center;color:#8a6f3c;font-size:22px}
+  /* painting */
+  #painting{left:56%;top:9%;width:15%;height:30%;background:linear-gradient(#87a8c8,#d9e6d0 60%,#5f7d4f);border:6px solid #b8860b;border-radius:3px;transition:transform .5s}
+  #painting:before{content:'☀';position:absolute;left:10%;top:4%;color:#fff3b0;font-size:26px}
+  #painting.tilted{transform:rotate(-7deg) translateX(-8%)}
+  #safe{position:absolute;left:57.5%;top:13%;width:12%;height:22%;background:#23262b;border:3px solid #454b54;border-radius:6px;display:none}
+  #safe.show{display:block}
+  #safe i{display:block;width:34%;aspect-ratio:1;margin:22% auto;border:3px solid #9aa3ad;border-radius:50%}
+  /* clock */
+  #clock{left:74%;top:8%;width:9%;aspect-ratio:1;background:#efe3c2;border:5px solid #4a3319;border-radius:50%}
+  #clock:before{content:'';position:absolute;left:50%;top:50%;width:3px;height:34%;background:#222;transform-origin:top;transform:rotate(215deg)}
+  #clock:after{content:'';position:absolute;left:50%;top:50%;width:3px;height:24%;background:#222;transform-origin:top;transform:rotate(65deg)}
+  /* plant + cat */
+  #plant{left:53%;bottom:12%;font-size:56px;line-height:1}
+  #cat{right:24%;bottom:6%;font-size:40px;line-height:1;transition:transform .4s}
+  #cat.awake{transform:translateY(-6px) rotate(-4deg)}
+  #candle{right:3%;bottom:16%;font-size:34px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,170,60,.8))}
+  #msg{width:min(920px,96vw);min-height:52px;margin-top:12px;background:#20180f;border:1px solid #6b5326;border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.45}
+  #inv{display:flex;gap:10px;margin-top:10px;min-height:56px;align-items:center}
+  .item{background:#2e2214;border:1px solid #8a6f3c;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px}
+  .item.sel{outline:2px solid #ffd97a;background:#453218}
+  .overlay{position:absolute;inset:0;background:rgba(10,7,4,.88);display:none;place-items:center;text-align:center;z-index:5;padding:24px}
+  .overlay.show{display:grid}
+  .overlay h2{color:#ffd97a;font-size:34px;margin-bottom:10px}
+  .overlay p{max-width:520px;line-height:1.55;margin-bottom:16px}
+  #codebox{display:none;gap:8px;justify-content:center;margin-top:10px}
+  #codebox.show{display:flex}
+  #code{font-size:22px;letter-spacing:8px;width:150px;text-align:center;background:#14100c;color:#7dff9a;border:1px solid #555;border-radius:6px;padding:6px;font-family:monospace}
+</style>
+</head>
+<body>
+<h1>🗝️ THE ARCHIVIST'S ROOM</h1>
+<div class="sub">The door locked itself at midnight. You have five minutes before the archive seals forever.</div>
+<div id="hud">
+  <span>⏳</span><span id="timer">5:00</span>
+  <button id="hintBtn">💡 Hint (<span id="hints">3</span>)</button>
+  <button id="restartBtn">↻ Restart</button>
+</div>
+
+<div id="room">
+  <div class="wall"></div><div class="floor"></div><div class="rug"></div>
+
+  <div class="spot" id="window" data-act="window"><div class="bars"></div><span class="label">Window</span></div>
+
+  <div class="spot" id="shelf" data-act="shelf"><span class="label">Bookshelf</span></div>
+
+  <div class="spot" id="painting" data-act="painting"><span class="label">Painting</span></div>
+  <div class="spot" id="safe" data-act="safe"><i></i><span class="label">Wall safe</span></div>
+
+  <div class="spot" id="clock" data-act="clock"><span class="label">Clock</span></div>
+
+  <div class="spot" id="desk" data-act="desk">
+    <div id="lamp">🛎️</div>
+    <div class="spot" id="letter" data-act="letter"><span class="label">Letter</span></div>
+    <div class="spot" id="drawer" data-act="drawer"><i></i><span class="label">Drawer</span></div>
+    <span class="label">Desk</span>
+  </div>
+
+  <div class="spot" id="plant" data-act="plant">🪴<span class="label">Plant</span></div>
+  <div class="spot" id="cat" data-act="cat">🐈‍⬛<span class="label">Cat</span></div>
+  <div class="spot" id="candle" data-act="candle">🕯️<span class="label">Candle</span></div>
+
+  <div class="spot" id="door" data-act="door"><div id="knob"></div><div id="keypad"><i></i></div><span class="label">Door</span></div>
+
+  <div class="overlay show" id="startOv">
+    <div>
+      <h2>Locked In 📚</h2>
+      <p>Click around the room to investigate. Collect items, select one from your inventory, then click where to use it. Escape before the timer runs out!</p>
+      <button id="startBtn" style="font-size:18px;padding:10px 26px">Begin</button>
+    </div>
+  </div>
+  <div class="overlay" id="endOv">
+    <div>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button id="againBtn" style="font-size:18px;padding:10px 26px">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<div id="msg">Welcome, archivist.</div>
+<div id="codebox">
+  <input id="code" maxlength="4" inputmode="numeric" placeholder="····">
+  <button id="codeBtn">Enter Code</button>
+  <button id="codeCancel">Cancel</button>
+</div>
+<div id="inv"><span style="color:#a5936f">Inventory:</span></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const msg=$('#msg'), invEl=$('#inv');
+let S;
+function reset(){
+  S={t:300,hints:3,playing:false,inv:[],sel:null,
+     letterRead:false,drawerOpen:false,hasKey:false,paintingMoved:false,
+     safeOpen:false,hasFuse:false,clockFixed:false,catMoved:false,codeKnown:false};
+  $('#painting').classList.remove('tilted');
+  $('#safe').classList.remove('show');
+  $('#cat').classList.remove('awake');
+  $('#codebox').classList.remove('show');
+  renderInv(); tick(true);
+  say('The lock clicks shut behind you. Five minutes. Look around — everything in this room means something.');
+}
+function say(t){msg.textContent=t;}
+function renderInv(){
+  invEl.innerHTML='<span style="color:#a5936f">Inventory:</span>'+(S.inv.length?'':' <span style="color:#6f6046">(empty)</span>');
+  S.inv.forEach(it=>{
+    const d=document.createElement('div');
+    d.className='item'+(S.sel===it.id?' sel':'');
+    d.textContent=it.icon+' '+it.name;
+    d.onclick=()=>{S.sel=S.sel===it.id?null:it.id;renderInv();
+      say(S.sel?`You hold the ${it.name}. Click where to use it.`:'You put it away.');};
+    invEl.appendChild(d);
+  });
+}
+function give(id,icon,name){S.inv.push({id,icon,name});renderInv();}
+function take(id){S.inv=S.inv.filter(i=>i.id!==id);if(S.sel===id)S.sel=null;renderInv();}
+function has(id){return S.inv.some(i=>i.id===id);}
+
+/* bookshelf decoration */
+(function(){
+  const cols=['#7d3b3b','#3b5a7d','#3f7d4f','#8a6f3c','#5d3b7d','#7d5a3b','#37505a'];
+  const shelf=$('#shelf');
+  for(let r=0;r<3;r++){
+    const row=document.createElement('div');row.className='srow';
+    for(let i=0;i<11;i++){
+      const b=document.createElement('div');b.className='book';
+      b.style.background=cols[(r*3+i*2)%cols.length];
+      b.style.height=(68+((i*37+r*13)%30))+'%';
+      row.appendChild(b);
+    }
+    shelf.appendChild(row);
+  }
+})();
+
+const acts={
+  window(){ say('Barred, and three floors up. The moon is beautiful, but it is not an exit.'); },
+  candle(){ say('A candle, still warm. Someone was here recently — or something wants you to think so.'); },
+  desk(){ say('A heavy oak desk. A letter, a lamp, and one locked drawer.'); },
+  letter(){
+    S.letterRead=true;
+    say('“Archivist — the spare key sleeps where the green things grow. The painting remembers what the wall forgets. And mind the cat: she guards the hours.” No signature.');
+  },
+  plant(){
+    if(!S.hasKey){
+      S.hasKey=true; give('key','🔑','Brass Key');
+      say('Buried in the soil: a small brass key! “Where the green things grow,” indeed.');
+    } else say('Just soil and leaves now. The plant has given all it can.');
+  },
+  drawer(){
+    if(S.drawerOpen){ say('Empty, except for dust shaped like a rectangle. Something was taken in a hurry.'); return; }
+    if(S.sel==='key'){
+      S.drawerOpen=true; take('key');
+      give('note','📜','Torn Note');
+      say('The brass key turns. Inside: a torn note — “The safe opens to the year the archive was founded. The clock knows, once it can speak.”');
+    } else say('Locked. A small brass keyhole. '+(has('key')?'Select the key first, then click the drawer.':'You need a key.'));
+  },
+  painting(){
+    if(!S.paintingMoved){
+      S.paintingMoved=true;
+      $('#painting').classList.add('tilted');
+      $('#safe').classList.add('show');
+      say('The painting swings aside on a hinge. Behind it: a wall safe with a four-digit dial.');
+    } else say('A sunny meadow, painted by someone who clearly never got locked in a library.');
+  },
+  safe(){
+    if(S.safeOpen){ say('The safe stands open and empty.'); return; }
+    $('#codebox').classList.add('show'); $('#code').value=''; $('#code').focus();
+    say('Four digits. '+(S.codeKnown?'You know the year. Enter it.':'The torn note said: the year the archive was founded.'));
+  },
+  clock(){
+    if(S.clockFixed){
+      S.codeKnown=true;
+      say('The repaired clock chimes once and its hands settle: the founding plaque beneath reads “EST. 1897”. That must be the safe code.');
+    } else if(S.sel==='fuse'){
+      S.clockFixed=true; take('fuse');
+      say('You slot the fuse into the clock’s back panel. Gears wake, hands spin… click the clock again to read it.');
+    } else say('An old electric wall clock, dead at 11:47. Its back panel hangs open — a fuse is missing.');
+  },
+  cat(){
+    if(!S.catMoved){
+      S.catMoved=true; $('#cat').classList.add('awake');
+      give('fuse','🔋','Fuse');
+      say('The cat opens one green eye, judges you, and rolls over — revealing the clock’s fuse she was sleeping on. “She guards the hours,” indeed.');
+    } else say('The cat has resumed her duties as a paperweight. Do not disturb her again.');
+  },
+  shelf(){
+    say(S.letterRead
+      ? 'Histories, atlases, one suspiciously hollow book about doors. Nothing else hides here — the letter pointed elsewhere.'
+      : 'Rows of histories and atlases. One spine reads “On Doors and Their Opinions”.');
+  },
+  door(){
+    if(S.sel==='exitkey'){
+      win();
+    } else if(has('exitkey')){
+      say('The iron key is in your pocket. Select it, then use it on the door!');
+    } else {
+      say('Solid oak, a keypad with a dead green light, and an old-fashioned keyhole. You need the iron exit key.');
+    }
+  }
+};
+document.querySelectorAll('.spot').forEach(el=>{
+  el.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(!S.playing) return;
+    const a=el.dataset.act;
+    if(acts[a]) acts[a]();
+  });
+});
+$('#codeBtn').onclick=()=>{
+  if($('#code').value.trim()==='1897'){
+    S.safeOpen=true; $('#codebox').classList.remove('show');
+    give('exitkey','🗝️','Iron Exit Key');
+    say('CLUNK. The safe opens: inside, a heavy iron key. The way out is in your hand — use it on the door!');
+  } else say('The dial buzzes angrily. Wrong year. Think: founding year, from the clock.');
+};
+$('#codeCancel').onclick=()=>$('#codebox').classList.remove('show');
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeBtn').click();});
+
+const hintList=[
+  'Start with the letter on the desk. It is practically a treasure map.',
+  '“Where the green things grow” — check the plant for the brass key, then unlock the drawer.',
+  'The painting hides something. Click it.',
+  'The cat is sleeping on something the clock needs.',
+  'Fix the clock with the fuse, read the founding year, and open the safe: 1897.',
+  'Take the iron key from the safe, select it, and click the door.'
+];
+$('#hintBtn').onclick=()=>{
+  if(!S.playing) return;
+  if(S.hints<=0){ say('No hints left. You are cleverer than this room. Probably.'); return; }
+  S.hints--; $('#hints').textContent=S.hints;
+  const step=!S.letterRead?0:!S.drawerOpen?1:!S.paintingMoved?2:!S.clockFixed?3:!S.safeOpen?4:5;
+  say('💡 '+hintList[step]);
+};
+
+let timerId=null;
+function tick(force){
+  const m=Math.floor(S.t/60), s=String(S.t%60).padStart(2,'0');
+  $('#timer').textContent=m+':'+s;
+  $('#timer').classList.toggle('low',S.t<=60);
+}
+function start(){
+  reset(); S.playing=true;
+  $('#startOv').classList.remove('show');
+  $('#endOv').classList.remove('show');
+  $('#hints').textContent=S.hints;
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    if(!S.playing) return;
+    S.t--; tick();
+    if(S.t===60) say('One minute left. The archive begins to hum…');
+    if(S.t<=0) lose();
+  },1000);
+}
+function end(title,text){
+  S.playing=false; clearInterval(timerId);
+  $('#endTitle').textContent=title;
+  $('#endText').textContent=text;
+  $('#endOv').classList.add('show');
+}
+function win(){
+  const used=300-S.t, m=Math.floor(used/60), s=String(used%60).padStart(2,'0');
+  end('🎉 You Escaped!',
+    `The iron key turns, cold night air rushes in, and the cat slips out first — obviously. You escaped in ${m}:${s} with ${S.hints} hint(s) to spare. The archivist approves.`);
+}
+function lose(){
+  end('🔒 Sealed Forever',
+    'The five minutes run out. Somewhere, a stamp comes down: ARCHIVED. The cat, unbothered, goes back to sleep on your shoe. Try again?');
+}
+$('#startBtn').onclick=start;
+$('#againBtn').onclick=start;
+$('#restartBtn').onclick=()=>{ if(S.playing||true) start(); };
+reset();
+/* Screenshot states: ?shot=play | safe | end renders a representative moment. */
+(function(){
+  const shot=new URLSearchParams(location.search).get('shot');
+  if(!shot) return;
+  start(); S.t=shot==='end'?173:shot==='safe'?214:261; tick();
+  if(shot==='play'){
+    S.letterRead=true; S.hasKey=true; give('key','🔑','Brass Key');
+    say('“The spare key sleeps where the green things grow…” Buried in the plant soil: a small brass key!');
+  } else if(shot==='safe'){
+    S.letterRead=true; S.drawerOpen=true; S.paintingMoved=true; S.catMoved=true; S.clockFixed=true;
+    $('#painting').classList.add('tilted'); $('#safe').classList.add('show'); $('#cat').classList.add('awake');
+    give('note','📜','Torn Note');
+    $('#codebox').classList.add('show'); $('#code').value='1897';
+    say('Behind the painting: a wall safe. The repaired clock gave the founding year — 1897.');
+  } else if(shot==='end'){
+    S.paintingMoved=true; S.safeOpen=true;
+    $('#painting').classList.add('tilted'); $('#safe').classList.add('show');
+    give('exitkey','🗝️','Iron Exit Key'); S.sel='exitkey'; renderInv();
+    say('CLUNK. The safe opens: inside, a heavy iron key. The way out is in your hand — use it on the door!');
+  }
+})();
+</script>
+</body>
+</html>
