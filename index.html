@@ -6,75 +6,140 @@
 <title>The Archivist's Room — Escape in 5 Minutes</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Georgia,'Times New Roman',serif;background:#14100c;color:#e8dcc3;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
-  h1{font-size:26px;letter-spacing:2px;color:#d9b96a;margin:6px 0 2px}
-  .sub{font-style:italic;color:#a5936f;font-size:14px;margin-bottom:12px}
-  #hud{display:flex;gap:18px;align-items:center;margin-bottom:10px;font-size:16px}
-  #timer{font-size:22px;color:#ffd97a;min-width:76px;text-align:center}
+  body{font-family:Georgia,'Times New Roman',serif;background:radial-gradient(1200px 700px at 50% -10%,#2a2013,#14100c 60%);color:#e8dcc3;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+  h1{font-size:26px;letter-spacing:2px;color:#d9b96a;margin:6px 0 2px;text-shadow:0 2px 14px rgba(217,185,106,.35)}
+  .sub{font-style:italic;color:#a5936f;font-size:14px;margin-bottom:12px;text-align:center}
+  #hud{display:flex;gap:14px;align-items:center;margin-bottom:10px;font-size:16px;flex-wrap:wrap;justify-content:center}
+  #timer{font-size:22px;color:#ffd97a;min-width:76px;text-align:center;text-shadow:0 0 12px rgba(255,217,122,.45)}
   #timer.low{color:#ff7a5c;animation:pulse 1s infinite}
   @keyframes pulse{50%{opacity:.45}}
-  button{background:#3a2d1a;color:#e8dcc3;border:1px solid #8a6f3c;border-radius:6px;padding:6px 14px;font-family:inherit;cursor:pointer;font-size:14px}
-  button:hover{background:#52401f}
-  #room{position:relative;width:min(920px,96vw);aspect-ratio:16/9;background:linear-gradient(#2b2118 0 62%,#1c140d 62% 100%);border:3px solid #6b5326;border-radius:10px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.7)}
-  .wall{position:absolute;inset:0 0 38% 0;background:repeating-linear-gradient(90deg,#33261a 0 90px,#2e2216 90px 92px)}
-  .floor{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(0deg,#241a10 0 34px,#1e150c 34px 36px);transform:perspective(300px) rotateX(18deg);transform-origin:bottom}
-  .rug{position:absolute;left:30%;bottom:4%;width:42%;height:20%;background:radial-gradient(ellipse,#6e2f2f 55%,#4c1f1f 56%,#8a6f3c 58%,transparent 62%);border-radius:50%}
-  .spot{position:absolute;cursor:pointer;transition:filter .15s}
-  .spot:hover{filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,217,122,.8))}
-  .label{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);font-size:11px;color:#cbb887;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;text-shadow:0 1px 3px #000}
+  button{background:linear-gradient(#46351c,#3a2d1a);color:#e8dcc3;border:1px solid #8a6f3c;border-radius:6px;padding:6px 14px;font-family:inherit;cursor:pointer;font-size:14px;transition:transform .12s,background .15s,box-shadow .15s}
+  button:hover{background:linear-gradient(#5d4825,#52401f);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  button:active{transform:translateY(0) scale(.98)}
+  #room{position:relative;width:min(920px,96vw);aspect-ratio:16/9;background:linear-gradient(#2b2118 0 62%,#1c140d 62% 100%);border:3px solid #6b5326;border-radius:10px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.75),inset 0 0 90px rgba(0,0,0,.55)}
+  #room:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(5,3,1,.5) 100%)}
+  .wall{position:absolute;inset:0 0 38% 0;background:
+    radial-gradient(circle at 13px 13px,rgba(217,185,106,.13) 2px,transparent 3px),
+    radial-gradient(circle at 39px 39px,rgba(217,185,106,.08) 2px,transparent 3px),
+    repeating-linear-gradient(90deg,rgba(255,235,190,.045) 0 44px,rgba(0,0,0,.14) 44px 46px,transparent 46px 92px),
+    linear-gradient(#3a2b1c,#2c2013 78%,#241809);
+    background-size:52px 52px,52px 52px,auto,auto}
+  .wall:after{content:'';position:absolute;left:0;right:0;bottom:0;height:9%;background:linear-gradient(#4a3319,#2c1e0e);border-top:3px solid #6b5326;box-shadow:0 -3px 10px rgba(0,0,0,.5)}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:38%;background:
+    linear-gradient(rgba(255,220,160,.07),transparent 45%),
+    repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.35) 118px 121px),
+    repeating-linear-gradient(0deg,#2a1e11 0 34px,#1e150c 34px 36px);
+    transform:perspective(300px) rotateX(18deg);transform-origin:bottom}
+  .rug{position:absolute;left:29%;bottom:3.5%;width:44%;height:21%;border-radius:50%;opacity:.95;
+    background:
+    radial-gradient(ellipse,transparent 34%,rgba(217,185,106,.5) 35%,transparent 37%),
+    radial-gradient(ellipse,#7d3838 48%,#5c2626 56%,#8a6f3c 59%,#3d1a1a 63%,transparent 67%);
+    box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 0 34px rgba(0,0,0,.45)}
+  .moonbeam{position:absolute;left:7%;top:12%;width:46%;height:76%;pointer-events:none;z-index:1;
+    background:linear-gradient(105deg,rgba(190,215,255,.20),rgba(190,215,255,.05) 55%,transparent 75%);
+    clip-path:polygon(0 0,34% 0,100% 100%,38% 100%);filter:blur(5px);mix-blend-mode:screen}
+  .glow{position:absolute;pointer-events:none;z-index:1;border-radius:50%;mix-blend-mode:screen}
+  #lampGlow{left:-2%;top:36%;width:38%;height:56%;background:radial-gradient(ellipse,rgba(255,196,92,.34),rgba(255,170,60,.13) 45%,transparent 70%);animation:flicker 3.4s ease-in-out infinite}
+  #candleGlow{right:-4%;bottom:4%;width:24%;height:38%;background:radial-gradient(ellipse,rgba(255,170,60,.30),transparent 68%);animation:flicker 2.2s ease-in-out infinite reverse}
+  @keyframes flicker{0%,100%{opacity:.88}42%{opacity:1}58%{opacity:.78}74%{opacity:.96}}
+  #dust{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+  #dust i{position:absolute;border-radius:50%;background:rgba(255,238,196,.75);box-shadow:0 0 6px rgba(255,238,196,.8);animation:drift linear infinite}
+  @keyframes drift{0%{transform:translate(0,0);opacity:0}12%{opacity:.85}55%{transform:translate(16px,-26px)}88%{opacity:.6}100%{transform:translate(30px,-52px);opacity:0}}
+  .spot{position:absolute;cursor:pointer;transition:filter .18s,transform .22s;z-index:2}
+  .spot:hover{filter:brightness(1.32) drop-shadow(0 0 7px rgba(255,217,122,.85))}
+  #plant,#cat,#candle{text-shadow:0 10px 12px rgba(0,0,0,.65)}
+  #plant:hover{transform:scale(1.13) rotate(-2deg)}
+  #candle:hover{transform:scale(1.16)}
+  #cat{animation:breathe 3.2s ease-in-out infinite}
+  @keyframes breathe{50%{transform:translateY(-2px) scale(1.025)}}
+  #cat:hover{transform:scale(1.14) rotate(-2deg)}
+  #cat.awake{animation:none;transform:translateY(-7px) rotate(-5deg)}
+  #cat.awake:hover{transform:translateY(-7px) rotate(-5deg) scale(1.12)}
+  .label{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);font-size:11px;color:#e6d29b;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;text-shadow:0 1px 3px #000;background:rgba(20,14,7,.72);padding:1px 7px;border-radius:8px;z-index:6}
   .spot:hover .label{opacity:1}
   /* door */
-  #door{right:6%;top:16%;width:13%;height:56%;background:linear-gradient(90deg,#4a3319,#5c4020 45%,#4a3319);border:4px solid #2c1e0e;border-radius:6px 6px 0 0}
-  #door:before{content:'';position:absolute;inset:8% 12% 52%;border:2px solid #33240f;border-radius:4px}
-  #door:after{content:'';position:absolute;inset:56% 12% 8%;border:2px solid #33240f;border-radius:4px}
-  #knob{position:absolute;left:10%;top:50%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#b8860b);z-index:2}
-  #keypad{position:absolute;right:-34%;top:38%;width:26%;height:20%;background:#191919;border:2px solid #555;border-radius:4px}
-  #keypad i{display:block;width:60%;height:8%;margin:14% auto;background:#7dff9a;border-radius:2px}
+  #doorlight{position:absolute;right:5.4%;top:15.4%;width:14.2%;height:57.2%;background:linear-gradient(90deg,#fff3cf,#ffd97a);border-radius:8px 8px 0 0;opacity:0;transition:opacity .8s;z-index:1;box-shadow:0 0 44px rgba(255,217,122,.85)}
+  #doorlight.on{opacity:1}
+  #door{right:6%;top:16%;width:13%;height:56%;background:linear-gradient(90deg,#4a3319,#664622 45%,#4a3319);border:4px solid #2c1e0e;border-radius:6px 6px 0 0;box-shadow:-10px 14px 26px rgba(0,0,0,.55);transform-origin:left center;transition:transform 1s cubic-bezier(.3,.7,.3,1),filter .18s}
+  #door.open{transform:perspective(700px) rotateY(-58deg)}
+  #door:before{content:'';position:absolute;inset:8% 12% 52%;border:2px solid #33240f;border-radius:4px;box-shadow:inset 0 0 14px rgba(0,0,0,.45)}
+  #door:after{content:'';position:absolute;inset:56% 12% 8%;border:2px solid #33240f;border-radius:4px;box-shadow:inset 0 0 14px rgba(0,0,0,.45)}
+  #knob{position:absolute;left:10%;top:50%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#b8860b);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+  #keypad{position:absolute;right:-34%;top:38%;width:26%;height:20%;background:#191919;border:2px solid #555;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.6)}
+  #keypad i{display:block;width:60%;height:8%;margin:14% auto;background:#7dff9a;border-radius:2px;box-shadow:0 0 8px #7dff9a;animation:blink 2.6s infinite}
+  @keyframes blink{0%,88%,100%{opacity:1}93%{opacity:.25}}
   /* window */
-  #window{left:5%;top:10%;width:17%;height:40%;background:linear-gradient(#0d1b33,#1d3a5f);border:5px solid #3a2a14;border-radius:60px 60px 4px 4px;overflow:hidden}
-  #window:before{content:'☾';position:absolute;right:12%;top:6%;color:#ffeeb0;font-size:34px}
-  #window:after{content:'✦ ✦  ✦';position:absolute;left:10%;top:22%;color:#cfe2ff;font-size:12px;letter-spacing:8px}
-  .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22%,#241a0d 22% 27%)}
+  #window{left:5%;top:10%;width:17%;height:40%;background:linear-gradient(#0a1730,#1d3a5f 70%,#274a73);border:5px solid #3a2a14;border-radius:60px 60px 4px 4px;overflow:hidden;box-shadow:8px 12px 28px rgba(0,0,0,.55),inset 0 0 34px rgba(140,180,255,.25)}
+  #window:before{content:'☾';position:absolute;right:12%;top:5%;color:#ffeeb0;font-size:38px;text-shadow:0 0 18px rgba(255,238,176,.95)}
+  #window:after{content:'✦ ✦  ✦';position:absolute;left:10%;top:24%;color:#cfe2ff;font-size:12px;letter-spacing:8px;animation:twinkle 2.8s ease-in-out infinite}
+  @keyframes twinkle{50%{opacity:.35}}
+  .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22%,#241a0d 22% 27%),linear-gradient(transparent 48%,#241a0d 48% 52%,transparent 52%)}
   /* bookshelf */
-  #shelf{left:27%;top:14%;width:24%;height:52%;background:#2c1e0e;border:4px solid #1d1308;border-radius:4px;padding:4% 3%}
+  #shelf{left:27%;top:14%;width:24%;height:52%;background:linear-gradient(#35240f,#241708);border:4px solid #1d1308;border-radius:4px;padding:4% 3%;box-shadow:10px 16px 30px rgba(0,0,0,.6)}
   .srow{display:flex;gap:2px;align-items:flex-end;height:31%;border-bottom:5px solid #4a3319;margin-bottom:5%}
-  .book{flex:1;border-radius:2px 2px 0 0}
+  .book{flex:1;border-radius:2px 2px 0 0;box-shadow:inset -2px 0 3px rgba(0,0,0,.4),inset 2px 0 2px rgba(255,255,255,.12)}
   /* desk */
-  #desk{left:8%;bottom:14%;width:34%;height:8%;background:linear-gradient(#5c4020,#43300f);border-radius:4px}
+  #desk{left:8%;bottom:14%;width:34%;height:8%;background:linear-gradient(#6b4a22,#43300f);border-radius:4px;box-shadow:0 16px 28px rgba(0,0,0,.6)}
   #desk:before,#desk:after{content:'';position:absolute;top:100%;width:5%;height:170%;background:#33240f}
   #desk:before{left:4%}#desk:after{right:4%}
-  #drawer{position:absolute;right:6%;top:110%;width:38%;height:120%;background:#4a3319;border:2px solid #2c1e0e;border-radius:3px}
-  #drawer i{display:block;width:34%;height:16%;margin:16% auto;background:#b8860b;border-radius:6px}
-  #lamp{position:absolute;left:6%;bottom:100%;font-size:44px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,200,90,.75))}
-  #letter{position:absolute;left:38%;bottom:105%;width:26%;height:52%;background:#efe3c2;transform:rotate(-4deg);border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  #drawer{position:absolute;right:6%;top:110%;width:38%;height:120%;background:linear-gradient(#553b1c,#42300f);border:2px solid #2c1e0e;border-radius:3px;transition:transform .55s cubic-bezier(.3,.8,.35,1),filter .18s,box-shadow .55s;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+  #drawer i{display:block;width:34%;height:16%;margin:16% auto;background:linear-gradient(#e8c268,#b8860b);border-radius:6px;box-shadow:0 2px 5px rgba(0,0,0,.55)}
+  #drawer.open{transform:translateY(26%) scaleY(1.18);box-shadow:0 18px 26px rgba(0,0,0,.65),inset 0 12px 18px rgba(0,0,0,.75);background:linear-gradient(#2c1e0e 0 34%,#553b1c 36%)}
+  #lamp{position:absolute;left:6%;bottom:100%;font-size:44px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,200,90,.85));animation:lampSway 4.5s ease-in-out infinite;transform-origin:bottom center}
+  @keyframes lampSway{50%{transform:rotate(1.6deg)}}
+  #letter{position:absolute;left:38%;bottom:105%;width:26%;height:52%;background:linear-gradient(#f4e9c9,#e6d5a8);transform:rotate(-4deg);border-radius:2px;box-shadow:0 4px 10px rgba(0,0,0,.55);transition:transform .2s,filter .18s}
+  #letter:hover{transform:rotate(-1deg) translateY(-4px) scale(1.07)}
   #letter:before{content:'✉';position:absolute;inset:0;display:grid;place-items:center;color:#8a6f3c;font-size:22px}
-  /* painting */
-  #painting{left:56%;top:9%;width:15%;height:30%;background:linear-gradient(#87a8c8,#d9e6d0 60%,#5f7d4f);border:6px solid #b8860b;border-radius:3px;transition:transform .5s}
-  #painting:before{content:'☀';position:absolute;left:10%;top:4%;color:#fff3b0;font-size:26px}
-  #painting.tilted{transform:rotate(-7deg) translateX(-8%)}
-  #safe{position:absolute;left:57.5%;top:13%;width:12%;height:22%;background:#23262b;border:3px solid #454b54;border-radius:6px;display:none}
-  #safe.show{display:block}
-  #safe i{display:block;width:34%;aspect-ratio:1;margin:22% auto;border:3px solid #9aa3ad;border-radius:50%}
+  /* painting + safe */
+  #painting{left:56%;top:9%;width:15%;height:30%;background:linear-gradient(#87a8c8,#d9e6d0 60%,#5f7d4f);border:6px solid #b8860b;border-radius:3px;transition:transform .65s cubic-bezier(.3,.8,.3,1),filter .18s;box-shadow:8px 12px 26px rgba(0,0,0,.6);z-index:3}
+  #painting:before{content:'☀';position:absolute;left:10%;top:4%;color:#fff3b0;font-size:26px;text-shadow:0 0 14px rgba(255,243,176,.9)}
+  #painting:after{content:'▲ ▲';position:absolute;left:8%;bottom:6%;color:#48663d;font-size:20px;letter-spacing:6px}
+  #painting.tilted{transform:rotate(-8deg) translateX(-46%)}
+  #safe{position:absolute;left:57.5%;top:13%;width:12%;height:22%;background:linear-gradient(145deg,#2d3138,#1b1e23);border:3px solid #454b54;border-radius:6px;opacity:0;visibility:hidden;transform:scale(.82) rotate(-4deg);transition:opacity .5s,transform .55s cubic-bezier(.2,.9,.3,1.25),visibility .5s,filter .18s;box-shadow:inset 0 0 22px rgba(0,0,0,.8),6px 10px 22px rgba(0,0,0,.6);z-index:2}
+  #safe.show{opacity:1;visibility:visible;transform:scale(1) rotate(0)}
+  #safe i{display:block;width:34%;aspect-ratio:1;margin:22% auto;border:3px solid #9aa3ad;border-radius:50%;position:relative;transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+  #safe i:after{content:'';position:absolute;left:50%;top:6%;width:3px;height:42%;background:#c8d0d9;transform:translateX(-50%)}
+  #safe.open i{transform:rotate(300deg)}
+  #safe.open{box-shadow:inset 0 0 26px rgba(255,217,122,.35),6px 10px 22px rgba(0,0,0,.6)}
   /* clock */
-  #clock{left:74%;top:8%;width:9%;aspect-ratio:1;background:#efe3c2;border:5px solid #4a3319;border-radius:50%}
-  #clock:before{content:'';position:absolute;left:50%;top:50%;width:3px;height:34%;background:#222;transform-origin:top;transform:rotate(215deg)}
-  #clock:after{content:'';position:absolute;left:50%;top:50%;width:3px;height:24%;background:#222;transform-origin:top;transform:rotate(65deg)}
-  /* plant + cat */
+  #clock{left:74%;top:8%;width:9%;aspect-ratio:1;background:radial-gradient(circle,#f7eed2,#e3d3a8);border:5px solid #4a3319;border-radius:50%;box-shadow:6px 10px 22px rgba(0,0,0,.55)}
+  #clock:before{content:'';position:absolute;left:50%;top:50%;width:3px;height:34%;background:#222;transform-origin:top;transform:rotate(215deg);border-radius:2px}
+  #clock:after{content:'';position:absolute;left:50%;top:50%;width:3px;height:24%;background:#222;transform-origin:top;transform:rotate(65deg);border-radius:2px}
+  #clock.fixed:before{animation:spinHand 1.6s cubic-bezier(.2,.7,.3,1)}
+  #clock.fixed:after{animation:spinHand2 1.6s cubic-bezier(.2,.7,.3,1)}
+  @keyframes spinHand{from{transform:rotate(215deg)}to{transform:rotate(935deg)}}
+  @keyframes spinHand2{from{transform:rotate(65deg)}to{transform:rotate(425deg)}}
+  /* plant + cat + candle */
   #plant{left:53%;bottom:12%;font-size:56px;line-height:1}
-  #cat{right:24%;bottom:6%;font-size:40px;line-height:1;transition:transform .4s}
-  #cat.awake{transform:translateY(-6px) rotate(-4deg)}
-  #candle{right:3%;bottom:16%;font-size:34px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,170,60,.8))}
-  #msg{width:min(920px,96vw);min-height:52px;margin-top:12px;background:#20180f;border:1px solid #6b5326;border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.45}
-  #inv{display:flex;gap:10px;margin-top:10px;min-height:56px;align-items:center}
-  .item{background:#2e2214;border:1px solid #8a6f3c;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px}
-  .item.sel{outline:2px solid #ffd97a;background:#453218}
-  .overlay{position:absolute;inset:0;background:rgba(10,7,4,.88);display:none;place-items:center;text-align:center;z-index:5;padding:24px}
+  #cat{right:24%;bottom:6%;font-size:40px;line-height:1}
+  #candle{right:3%;bottom:16%;font-size:34px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,170,60,.85));animation:flame 1.7s ease-in-out infinite}
+  @keyframes flame{50%{transform:scale(1.05) rotate(1.2deg)}}
+  #candle:hover{animation:none;transform:scale(1.16)}
+  #msg{width:min(920px,96vw);min-height:52px;margin-top:12px;background:linear-gradient(#261c10,#20180f);border:1px solid #6b5326;border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.45;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #msg.typing:after{content:'▌';color:#d9b96a;animation:blink 0.8s infinite}
+  #inv{display:flex;gap:10px;margin-top:10px;min-height:56px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .item{background:linear-gradient(#382a16,#2e2214);border:1px solid #8a6f3c;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .item:hover{transform:translateY(-3px) scale(1.05)}
+  .item.sel{outline:2px solid #ffd97a;background:#453218;box-shadow:0 0 16px rgba(255,217,122,.45)}
+  .item.pop{animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(.4) translateY(14px)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+  .fly{position:fixed;z-index:50;font-size:34px;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+  .overlay{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(38,28,15,.82),rgba(8,5,2,.93));display:none;place-items:center;text-align:center;z-index:5;padding:24px}
   .overlay.show{display:grid}
-  .overlay h2{color:#ffd97a;font-size:34px;margin-bottom:10px}
-  .overlay p{max-width:520px;line-height:1.55;margin-bottom:16px}
+  .panel{border:1px solid rgba(217,185,106,.55);border-radius:14px;padding:30px 38px;background:linear-gradient(rgba(32,24,15,.88),rgba(20,15,9,.92));box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 0 40px rgba(217,185,106,.07);max-width:600px;animation:panelIn .6s cubic-bezier(.2,.9,.3,1.15)}
+  @keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+  .panel .crest{font-size:46px;display:block;margin-bottom:6px;animation:floaty 3s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(255,217,122,.6))}
+  @keyframes floaty{50%{transform:translateY(-7px) rotate(-4deg)}}
+  .overlay h2{color:#ffd97a;font-size:36px;margin-bottom:10px;letter-spacing:1px;text-shadow:0 0 22px rgba(255,217,122,.4)}
+  .overlay p{max-width:520px;line-height:1.6;margin:0 auto 18px;color:#e8dcc3}
+  .bigbtn{font-size:18px;padding:11px 30px;border-radius:9px;background:linear-gradient(#6b5326,#4a3a17);box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 18px rgba(217,185,106,.25)}
+  .bigbtn:hover{background:linear-gradient(#82662f,#5c4820)}
+  .confetti{position:absolute;top:-4%;z-index:6;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(560px) rotate(680deg);opacity:.15}}
   #codebox{display:none;gap:8px;justify-content:center;margin-top:10px}
   #codebox.show{display:flex}
-  #code{font-size:22px;letter-spacing:8px;width:150px;text-align:center;background:#14100c;color:#7dff9a;border:1px solid #555;border-radius:6px;padding:6px;font-family:monospace}
+  #code{font-size:22px;letter-spacing:8px;width:150px;text-align:center;background:#14100c;color:#7dff9a;border:1px solid #555;border-radius:6px;padding:6px;font-family:monospace;box-shadow:inset 0 0 14px rgba(125,255,154,.15)}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
 <body>
@@ -83,11 +148,14 @@
 <div id="hud">
   <span>⏳</span><span id="timer">5:00</span>
   <button id="hintBtn">💡 Hint (<span id="hints">3</span>)</button>
+  <button id="soundBtn" title="Toggle sound">🔊 Sound</button>
   <button id="restartBtn">↻ Restart</button>
 </div>
 
 <div id="room">
   <div class="wall"></div><div class="floor"></div><div class="rug"></div>
+  <div class="moonbeam"></div><div class="glow" id="lampGlow"></div><div class="glow" id="candleGlow"></div>
+  <div id="doorlight"></div>
 
   <div class="spot" id="window" data-act="window"><div class="bars"></div><span class="label">Window</span></div>
 
@@ -110,24 +178,28 @@
   <div class="spot" id="candle" data-act="candle">🕯️<span class="label">Candle</span></div>
 
   <div class="spot" id="door" data-act="door"><div id="knob"></div><div id="keypad"><i></i></div><span class="label">Door</span></div>
+  <div id="dust"></div>
 
   <div class="overlay show" id="startOv">
-    <div>
+    <div class="panel">
+      <span class="crest">🗝️</span>
       <h2>Locked In 📚</h2>
-      <p>Click around the room to investigate. Collect items, select one from your inventory, then click where to use it. Escape before the timer runs out!</p>
-      <button id="startBtn" style="font-size:18px;padding:10px 26px">Begin</button>
+      <p>Midnight. The archive door has sealed itself, and the cat is no help at all.<br>
+      Click around the room to investigate. Collect items, select one from your inventory, then click where to use it. Escape before the timer runs out!</p>
+      <button id="startBtn" class="bigbtn">Begin</button>
     </div>
   </div>
   <div class="overlay" id="endOv">
-    <div>
+    <div class="panel">
+      <span class="crest" id="endCrest">🎉</span>
       <h2 id="endTitle"></h2>
       <p id="endText"></p>
-      <button id="againBtn" style="font-size:18px;padding:10px 26px">Play Again</button>
+      <button id="againBtn" class="bigbtn">Play Again</button>
     </div>
   </div>
 </div>
 
-<div id="msg">Welcome, archivist.</div>
+<div id="msg" title="Click to show full text">Welcome, archivist.</div>
 <div id="codebox">
   <input id="code" maxlength="4" inputmode="numeric" placeholder="····">
   <button id="codeBtn">Enter Code</button>
@@ -138,31 +210,132 @@
 <script>
 const $=s=>document.querySelector(s);
 const msg=$('#msg'), invEl=$('#inv');
+const SHOT=new URLSearchParams(location.search).get('shot');
 let S;
+
+/* ---------- ambient dust ---------- */
+(function(){
+  const dust=$('#dust');
+  for(let i=0;i<26;i++){
+    const p=document.createElement('i');
+    const sz=(2+Math.random()*3).toFixed(1);
+    p.style.cssText=`left:${(Math.random()*96).toFixed(1)}%;top:${(18+Math.random()*72).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:${(-Math.random()*12).toFixed(1)}s`;
+    dust.appendChild(p);
+  }
+})();
+
+/* ---------- WebAudio synth SFX (no external files) ---------- */
+let AC=null, muted=false;
+function audio(){
+  if(muted) return null;
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(AC.state==='suspended') AC.resume();
+  return AC;
+}
+document.addEventListener('pointerdown',()=>audio(),{once:true});
+function tone(freq,dur,type='sine',vol=.16,when=0,slideTo=null){
+  const ac=audio(); if(!ac) return;
+  const t0=ac.currentTime+when, o=ac.createOscillator(), g=ac.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0+dur+.05);
+}
+function noise(dur=.18,vol=.12,when=0,from=900,to=240){
+  const ac=audio(); if(!ac) return;
+  const t0=ac.currentTime+when, len=Math.floor(ac.sampleRate*dur);
+  const buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ac.createBufferSource(); src.buffer=buf;
+  const f=ac.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.1;
+  f.frequency.setValueAtTime(from,t0);
+  f.frequency.exponentialRampToValueAtTime(to,t0+dur);
+  const g=ac.createGain(); g.gain.value=vol;
+  src.connect(f).connect(g).connect(ac.destination); src.start(t0);
+}
+const sfx={
+  click(){ tone(660,.07,'triangle',.07); },
+  pickup(){ tone(880,.12,'sine',.13); tone(1318,.18,'sine',.11,.07); },
+  unlock(){ noise(.1,.14,0,2400,700); tone(520,.1,'square',.05,.05); tone(784,.16,'triangle',.12,.13); },
+  slide(){ noise(.42,.13,0,700,180); },
+  clunk(){ tone(120,.28,'sine',.28,0,55); noise(.16,.16,0,500,120); tone(1046,.2,'triangle',.1,.16); },
+  buzz(){ tone(150,.3,'sawtooth',.09,0,120); tone(157,.3,'sawtooth',.07,0,126); },
+  meow(){ tone(640,.5,'sine',.16,0,920); tone(920,.42,'sine',.14,.34,470); },
+  chime(){ tone(1046,.7,'sine',.13); tone(1568,.9,'sine',.07,.02); },
+  creak(){ tone(190,.85,'sawtooth',.045,0,330); noise(.7,.05,.05,420,900); },
+  win(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,.5,'triangle',.15,i*.13)); },
+  lose(){ tone(220,1.1,'triangle',.17,0,110); tone(165,1.4,'sine',.15,.25,82); }
+};
+$('#soundBtn').onclick=()=>{
+  muted=!muted;
+  $('#soundBtn').textContent=muted?'🔇 Muted':'🔊 Sound';
+  if(!muted) sfx.click();
+};
+
+/* ---------- typewriter message (click to skip) ---------- */
+let typeTimer=null, fullText='';
+function say(t){
+  fullText=t;
+  clearInterval(typeTimer);
+  if(SHOT){ msg.textContent=t; msg.classList.remove('typing'); return; }
+  let i=0; msg.textContent=''; msg.classList.add('typing');
+  typeTimer=setInterval(()=>{
+    i+=2; msg.textContent=t.slice(0,i);
+    if(i>=t.length){ clearInterval(typeTimer); msg.classList.remove('typing'); }
+  },14);
+}
+msg.addEventListener('click',()=>{
+  if(msg.classList.contains('typing')){
+    clearInterval(typeTimer); msg.textContent=fullText; msg.classList.remove('typing');
+  }
+});
+
+/* ---------- game state ---------- */
 function reset(){
   S={t:300,hints:3,playing:false,inv:[],sel:null,
      letterRead:false,drawerOpen:false,hasKey:false,paintingMoved:false,
      safeOpen:false,hasFuse:false,clockFixed:false,catMoved:false,codeKnown:false};
   $('#painting').classList.remove('tilted');
-  $('#safe').classList.remove('show');
+  $('#safe').classList.remove('show','open');
   $('#cat').classList.remove('awake');
+  $('#drawer').classList.remove('open');
+  $('#door').classList.remove('open');
+  $('#doorlight').classList.remove('on');
+  $('#clock').classList.remove('fixed');
   $('#codebox').classList.remove('show');
+  document.querySelectorAll('.confetti').forEach(c=>c.remove());
   renderInv(); tick(true);
   say('The lock clicks shut behind you. Five minutes. Look around — everything in this room means something.');
 }
-function say(t){msg.textContent=t;}
+let popId=null;
 function renderInv(){
   invEl.innerHTML='<span style="color:#a5936f">Inventory:</span>'+(S.inv.length?'':' <span style="color:#6f6046">(empty)</span>');
   S.inv.forEach(it=>{
     const d=document.createElement('div');
-    d.className='item'+(S.sel===it.id?' sel':'');
+    d.className='item'+(S.sel===it.id?' sel':'')+(popId===it.id?' pop':'');
     d.textContent=it.icon+' '+it.name;
-    d.onclick=()=>{S.sel=S.sel===it.id?null:it.id;renderInv();
+    d.onclick=()=>{ sfx.click(); S.sel=S.sel===it.id?null:it.id;renderInv();
       say(S.sel?`You hold the ${it.name}. Click where to use it.`:'You put it away.');};
     invEl.appendChild(d);
   });
+  popId=null;
 }
-function give(id,icon,name){S.inv.push({id,icon,name});renderInv();}
+function give(id,icon,name,fromEl){
+  S.inv.push({id,icon,name}); popId=id; renderInv();
+  if(fromEl && !SHOT){
+    const a=fromEl.getBoundingClientRect(), b=invEl.getBoundingClientRect();
+    const f=document.createElement('div');
+    f.className='fly'; f.textContent=icon;
+    f.style.left=(a.left+a.width/2-17)+'px'; f.style.top=(a.top+a.height/2-17)+'px';
+    document.body.appendChild(f);
+    f.animate([
+      {transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},
+      {transform:`translate(${(b.left+b.width/2)-(a.left+a.width/2)}px,${(b.top+10)-(a.top+a.height/2)}px) scale(.55) rotate(24deg)`,opacity:.85}
+    ],{duration:640,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>f.remove();
+  }
+}
 function take(id){S.inv=S.inv.filter(i=>i.id!==id);if(S.sel===id)S.sel=null;renderInv();}
 function has(id){return S.inv.some(i=>i.id===id);}
 
@@ -187,12 +360,12 @@ const acts={
   candle(){ say('A candle, still warm. Someone was here recently — or something wants you to think so.'); },
   desk(){ say('A heavy oak desk. A letter, a lamp, and one locked drawer.'); },
   letter(){
-    S.letterRead=true;
+    S.letterRead=true; sfx.slide();
     say('“Archivist — the spare key sleeps where the green things grow. The painting remembers what the wall forgets. And mind the cat: she guards the hours.” No signature.');
   },
   plant(){
     if(!S.hasKey){
-      S.hasKey=true; give('key','🔑','Brass Key');
+      S.hasKey=true; give('key','🔑','Brass Key',$('#plant')); sfx.pickup();
       say('Buried in the soil: a small brass key! “Where the green things grow,” indeed.');
     } else say('Just soil and leaves now. The plant has given all it can.');
   },
@@ -200,15 +373,17 @@ const acts={
     if(S.drawerOpen){ say('Empty, except for dust shaped like a rectangle. Something was taken in a hurry.'); return; }
     if(S.sel==='key'){
       S.drawerOpen=true; take('key');
-      give('note','📜','Torn Note');
+      $('#drawer').classList.add('open');
+      sfx.unlock(); setTimeout(()=>sfx.slide(),180);
+      give('note','📜','Torn Note',$('#drawer'));
       say('The brass key turns. Inside: a torn note — “The safe opens to the year the archive was founded. The clock knows, once it can speak.”');
-    } else say('Locked. A small brass keyhole. '+(has('key')?'Select the key first, then click the drawer.':'You need a key.'));
+    } else { sfx.buzz(); say('Locked. A small brass keyhole. '+(has('key')?'Select the key first, then click the drawer.':'You need a key.')); }
   },
   painting(){
     if(!S.paintingMoved){
-      S.paintingMoved=true;
+      S.paintingMoved=true; sfx.slide();
       $('#painting').classList.add('tilted');
-      $('#safe').classList.add('show');
+      setTimeout(()=>$('#safe').classList.add('show'),260);
       say('The painting swings aside on a hinge. Behind it: a wall safe with a four-digit dial.');
     } else say('A sunny meadow, painted by someone who clearly never got locked in a library.');
   },
@@ -219,19 +394,21 @@ const acts={
   },
   clock(){
     if(S.clockFixed){
-      S.codeKnown=true;
+      S.codeKnown=true; sfx.chime();
       say('The repaired clock chimes once and its hands settle: the founding plaque beneath reads “EST. 1897”. That must be the safe code.');
     } else if(S.sel==='fuse'){
       S.clockFixed=true; take('fuse');
+      $('#clock').classList.add('fixed'); sfx.unlock();
+      setTimeout(()=>sfx.chime(),900);
       say('You slot the fuse into the clock’s back panel. Gears wake, hands spin… click the clock again to read it.');
     } else say('An old electric wall clock, dead at 11:47. Its back panel hangs open — a fuse is missing.');
   },
   cat(){
     if(!S.catMoved){
-      S.catMoved=true; $('#cat').classList.add('awake');
-      give('fuse','🔋','Fuse');
+      S.catMoved=true; $('#cat').classList.add('awake'); sfx.meow();
+      give('fuse','🔋','Fuse',$('#cat'));
       say('The cat opens one green eye, judges you, and rolls over — revealing the clock’s fuse she was sleeping on. “She guards the hours,” indeed.');
-    } else say('The cat has resumed her duties as a paperweight. Do not disturb her again.');
+    } else { sfx.meow(); say('The cat has resumed her duties as a paperweight. Do not disturb her again.'); }
   },
   shelf(){
     say(S.letterRead
@@ -244,6 +421,7 @@ const acts={
     } else if(has('exitkey')){
       say('The iron key is in your pocket. Select it, then use it on the door!');
     } else {
+      sfx.buzz();
       say('Solid oak, a keypad with a dead green light, and an old-fashioned keyhole. You need the iron exit key.');
     }
   }
@@ -253,15 +431,16 @@ document.querySelectorAll('.spot').forEach(el=>{
     e.stopPropagation();
     if(!S.playing) return;
     const a=el.dataset.act;
-    if(acts[a]) acts[a]();
+    if(acts[a]){ if(!['plant','drawer','cat','door','letter','painting'].includes(a)) sfx.click(); acts[a](); }
   });
 });
 $('#codeBtn').onclick=()=>{
   if($('#code').value.trim()==='1897'){
     S.safeOpen=true; $('#codebox').classList.remove('show');
-    give('exitkey','🗝️','Iron Exit Key');
+    $('#safe').classList.add('open'); sfx.clunk();
+    give('exitkey','🗝️','Iron Exit Key',$('#safe'));
     say('CLUNK. The safe opens: inside, a heavy iron key. The way out is in your hand — use it on the door!');
-  } else say('The dial buzzes angrily. Wrong year. Think: founding year, from the clock.');
+  } else { sfx.buzz(); say('The dial buzzes angrily. Wrong year. Think: founding year, from the clock.'); }
 };
 $('#codeCancel').onclick=()=>$('#codebox').classList.remove('show');
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeBtn').click();});
@@ -277,7 +456,7 @@ const hintList=[
 $('#hintBtn').onclick=()=>{
   if(!S.playing) return;
   if(S.hints<=0){ say('No hints left. You are cleverer than this room. Probably.'); return; }
-  S.hints--; $('#hints').textContent=S.hints;
+  S.hints--; $('#hints').textContent=S.hints; sfx.click();
   const step=!S.letterRead?0:!S.drawerOpen?1:!S.paintingMoved?2:!S.clockFixed?3:!S.safeOpen?4:5;
   say('💡 '+hintList[step]);
 };
@@ -301,25 +480,68 @@ function start(){
     if(S.t<=0) lose();
   },1000);
 }
-function end(title,text){
+function confetti(){
+  const room=$('#room'), cols=['#ffd97a','#d9b96a','#7dff9a','#a8c8ff','#ff9a7a','#e8dcc3'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    const sz=5+Math.random()*7;
+    c.style.cssText=`left:${(Math.random()*98).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${(sz*0.55).toFixed(0)}px;background:${cols[i%cols.length]};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*0.7).toFixed(2)}s`;
+    room.appendChild(c);
+    setTimeout(()=>c.remove(),5200);
+  }
+}
+function end(title,text,crest){
   S.playing=false; clearInterval(timerId);
   $('#endTitle').textContent=title;
   $('#endText').textContent=text;
+  $('#endCrest').textContent=crest;
   $('#endOv').classList.add('show');
 }
 function win(){
   const used=300-S.t, m=Math.floor(used/60), s=String(used%60).padStart(2,'0');
-  end('🎉 You Escaped!',
-    `The iron key turns, cold night air rushes in, and the cat slips out first — obviously. You escaped in ${m}:${s} with ${S.hints} hint(s) to spare. The archivist approves.`);
+  S.playing=false; clearInterval(timerId);
+  sfx.unlock(); setTimeout(()=>sfx.creak(),350); setTimeout(()=>sfx.win(),900);
+  $('#doorlight').classList.add('on');
+  $('#door').classList.add('open');
+  say('The iron key turns. Cold night air, moonlight, freedom…');
+  setTimeout(()=>{
+    confetti();
+    end('🎉 You Escaped!',
+      `The iron key turns, cold night air rushes in, and the cat slips out first — obviously. You escaped in ${m}:${s} with ${S.hints} hint(s) to spare. The archivist approves.`,'🗝️');
+  },1250);
 }
 function lose(){
+  sfx.lose();
   end('🔒 Sealed Forever',
-    'The five minutes run out. Somewhere, a stamp comes down: ARCHIVED. The cat, unbothered, goes back to sleep on your shoe. Try again?');
+    'The five minutes run out. Somewhere, a stamp comes down: ARCHIVED. The cat, unbothered, goes back to sleep on your shoe. Try again?','🔒');
 }
-$('#startBtn').onclick=start;
-$('#againBtn').onclick=start;
-$('#restartBtn').onclick=()=>{ if(S.playing||true) start(); };
+$('#startBtn').onclick=()=>{ sfx.click(); start(); };
+$('#againBtn').onclick=()=>{ sfx.click(); start(); };
+$('#restartBtn').onclick=()=>{ sfx.click(); start(); };
 reset();
+/* Screenshot states: ?shot=play | safe | end renders a representative moment. */
+(function(){
+  const shot=SHOT;
+  if(!shot) return;
+  start(); S.t=shot==='end'?173:shot==='safe'?214:261; tick();
+  if(shot==='play'){
+    S.letterRead=true; S.hasKey=true; give('key','🔑','Brass Key');
+    say('“The spare key sleeps where the green things grow…” Buried in the plant soil: a small brass key!');
+  } else if(shot==='safe'){
+    S.letterRead=true; S.drawerOpen=true; S.paintingMoved=true; S.catMoved=true; S.clockFixed=true;
+    $('#painting').classList.add('tilted'); $('#safe').classList.add('show'); $('#cat').classList.add('awake');
+    $('#drawer').classList.add('open'); $('#clock').classList.add('fixed');
+    give('note','📜','Torn Note');
+    $('#codebox').classList.add('show'); $('#code').value='1897';
+    say('Behind the painting: a wall safe. The repaired clock gave the founding year — 1897.');
+  } else if(shot==='end'){
+    S.paintingMoved=true; S.safeOpen=true;
+    $('#painting').classList.add('tilted'); $('#safe').classList.add('show','open');
+    give('exitkey','🗝️','Iron Exit Key'); S.sel='exitkey'; renderInv();
+    say('CLUNK. The safe opens: inside, a heavy iron key. The way out is in your hand — use it on the door!');
+  }
+})();
 </script>
 </body>
 </html>
